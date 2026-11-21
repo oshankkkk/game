@@ -8,17 +8,11 @@
 > A small game with a lot of juice 
 
 ### Physics
-- velocity
-- accleration
-- gravity
 - collision detection with sprites
 - normal force
 - friction 
 - drag
 
-- sand
 - fire 
-- water
-- air 
-- gas
+- water vapour/gas
 

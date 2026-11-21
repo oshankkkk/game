@@ -1,8 +1,10 @@
 #include "raylib.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define CELLSIZE 8
+#define DISPERSE_RATE 5
 #define SCREENW 1200
 #define SCREENH 850
 #define GRIDROW SCREENW/CELLSIZE
@@ -50,7 +52,7 @@ int main(void){
 				grid[r][c] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
 			}
 		}
-	
+
 		for (int j = GRIDCOL - 1; j >= 0; j--){
 			for (int i = 0; i < GRIDROW; i++){
 
@@ -85,16 +87,36 @@ int main(void){
 					} else if (x-dir >= 0 && x-dir < GRIDROW && !grid[x-dir][y+1].filled) {
 						x -= dir; y++;
 					} else if (x+dir >= 0 && x+dir < GRIDROW && !grid[x+dir][y].filled) {
-						x += dir;
+
+						int spread=0;
+
+						for(int a=1;a<DISPERSE_RATE && x+a< GRIDROW;a++ ){
+							if(grid[x+a][y].filled){
+								break;	
+							}
+							spread=a;
+						}
+						x += spread;
+
 					} else if (x-dir >= 0 && x-dir < GRIDROW && !grid[x-dir][y].filled) {
-						x -= dir;
+
+						int spread=0;
+
+						for(int a=1;a<DISPERSE_RATE && x-a>=0;a++  ){
+							if(grid[x-a][y].filled){
+								break;	
+							}
+							spread=a;
+						}
+						x -= spread;
+
 					} else {
 						g.velocity.y = 0; 
 						g.accum = 0;
 						break;
 					}
-				}
 
+				}	
 				if (y == GRIDCOL - 1) { g.velocity.y = 0; g.accum = 0; }
 				grid[i][j] = (Grain){0};  
 				grid[x][y] = g;  
