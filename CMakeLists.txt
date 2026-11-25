@@ -6,7 +6,10 @@ set(CMAKE_C_STANDARD 23)
 
 find_package(raylib REQUIRED)
 
-add_executable(game water.c)
+add_executable(game map.c)
+
+target_include_directories(game PRIVATE include)  
 
 target_link_libraries(game raylib m)
+
 

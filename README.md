@@ -1,11 +1,10 @@
 ### Todos
-
-- collisions ground and a player character
-- Terraln generation
+- make a player character and seed generate worlds
+- add good collision dection and movement
+- add sims
 - Make gameloop and add roughlike stuff
 - day and night
-- collision detection 
-
+- walking and idle animation for sprite
 ---
 Sand
 Water
@@ -58,5 +57,16 @@ Make work optimisations and more tweek sims to act more natural
 
 > A small game with a lot of juice 
 
+#### What makes a game roughlike
+
+- Random dungeon generation
+- Permadeath
+- Turn-basedness
+- Grid-basedness
+- Non-Modality ("every action should be available to the player regardless of where they are in the game")
+- Emergent Gameplay
+- Resource Management
+- Hack-and-Slash-focused gameplay
+- World Exploration
 
 
