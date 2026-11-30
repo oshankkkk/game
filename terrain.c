@@ -2,24 +2,21 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SCREENW 1200
-#define SCREENH 800
-#define SAMPLECOUNT 3
+#define GRIDROW 50 
+#define GRIDCOL 100
 
-#define CELLSIZE 8
-#define GRIDROW SCREENW/CELLSIZE
-#define GRIDCOL SCREENH/CELLSIZE
+#define SAMPLECOUNT 4
 
 void smooth(int grid[GRIDROW][GRIDCOL],int grid2[GRIDROW][GRIDCOL]){
-
-	int count=0;
 	for(int i=0;i<GRIDROW;i++){
 		for(int j=0;j<GRIDCOL;j++){
 
 			if (i==0||j==0||i==GRIDROW-1||j==GRIDCOL-1){
-				count++;
+				grid2[i][j]=1;      
 				continue;
 			}
+
+			int count=0;
 			for (int di = -1; di <= 1; di++) {
 				for (int dj = -1; dj <= 1; dj++) {
 
@@ -31,14 +28,10 @@ void smooth(int grid[GRIDROW][GRIDCOL],int grid2[GRIDROW][GRIDCOL]){
 
 				}
 			}
-
-			if(count>=4){
-				grid2[i][j]=1;
-			}
+			grid2[i][j] = (count >= 5) ? 1 : 0; 
 			count=0;
 		}
 	}
-
 };
 
 
@@ -50,38 +43,27 @@ int main(void){
 
 	for(int i=0;i<GRIDROW;i++){
 		for(int j=0;j<GRIDCOL;j++){
-			grid[i][j] = (rand() % 100 < 40 ) ? 1:0;
+			if (i == 0 || j == 0 || i == GRIDROW - 1 || j == GRIDCOL- 1) {
+				grid2[i][j] =1;
+			}else{
+				grid[i][j] = (rand() % 100 < 55) ? 1:0;
+			}
 		}
 	}
 
 	for(int a=0;a<SAMPLECOUNT;a++){
 		smooth(grid, grid2);
-		memcpy(grid2, grid, sizeof(grid));
+		memcpy(grid, grid2, sizeof(grid));
 	}
 
-    for (int y = 0; y < GRIDROW; y++) {
-        for (int x = 0; x < GRIDCOL; x++) {
-            putchar(grid2[y][x] == 1? '#' : ' ');
-        }
-        putchar('\n');
-    }
-    putchar('\n');
+	for (int y = 0; y < GRIDROW; y++) {
+		for (int x = 0; x < GRIDCOL; x++) {
+			putchar(grid2[y][x] == 1? '#' : ' ');
+		}
+		putchar('\n');
+	}
+	putchar('\n');
 
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
