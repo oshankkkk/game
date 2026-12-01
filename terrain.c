@@ -22,9 +22,9 @@ void smooth(int grid[GRIDROW][GRIDCOL],int temp[GRIDROW][GRIDCOL]){
 
 					if (grid[i + di][j + dj] == 1)
 						count++;
-
 				}
 			}
+
 			temp[i][j] = (count >= 5) ? 1 : 0; 
 			count=0;
 		}
@@ -65,4 +65,3 @@ int printmap(int grid[GRIDROW][GRIDCOL]){
 	putchar('\n');
 	return 0;
 }
-
