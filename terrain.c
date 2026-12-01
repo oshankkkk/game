@@ -1,18 +1,15 @@
+#include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "model.h"
 
-#define GRIDROW 50 
-#define GRIDCOL 100
-
-#define SAMPLECOUNT 4
-
-void smooth(int grid[GRIDROW][GRIDCOL],int grid2[GRIDROW][GRIDCOL]){
+void smooth(int grid[GRIDROW][GRIDCOL],int temp[GRIDROW][GRIDCOL]){
 	for(int i=0;i<GRIDROW;i++){
 		for(int j=0;j<GRIDCOL;j++){
 
 			if (i==0||j==0||i==GRIDROW-1||j==GRIDCOL-1){
-				grid2[i][j]=1;      
+				temp[i][j]=1;      
 				continue;
 			}
 
@@ -28,23 +25,22 @@ void smooth(int grid[GRIDROW][GRIDCOL],int grid2[GRIDROW][GRIDCOL]){
 
 				}
 			}
-			grid2[i][j] = (count >= 5) ? 1 : 0; 
+			temp[i][j] = (count >= 5) ? 1 : 0; 
 			count=0;
 		}
 	}
 };
 
-
-int main(void){
+int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize){
 
 	int count=0;
-	int grid[GRIDROW][GRIDCOL]={0};
-	int grid2[GRIDROW][GRIDCOL]={0};
+
+	int temp[GRIDROW][GRIDCOL]={0};
 
 	for(int i=0;i<GRIDROW;i++){
 		for(int j=0;j<GRIDCOL;j++){
 			if (i == 0 || j == 0 || i == GRIDROW - 1 || j == GRIDCOL- 1) {
-				grid2[i][j] =1;
+				temp[i][j] =1;
 			}else{
 				grid[i][j] = (rand() % 100 < 55) ? 1:0;
 			}
@@ -52,18 +48,21 @@ int main(void){
 	}
 
 	for(int a=0;a<SAMPLECOUNT;a++){
-		smooth(grid, grid2);
-		memcpy(grid, grid2, sizeof(grid));
+		smooth(grid,temp);
+		memcpy(grid,temp, gridsize);
 	}
 
+	return 0;
+}
+
+int printmap(int grid[GRIDROW][GRIDCOL]){
 	for (int y = 0; y < GRIDROW; y++) {
 		for (int x = 0; x < GRIDCOL; x++) {
-			putchar(grid2[y][x] == 1? '#' : ' ');
+			putchar(grid[y][x] == 1? '#' : ' ');
 		}
 		putchar('\n');
 	}
 	putchar('\n');
-
 	return 0;
 }
 
