@@ -107,7 +107,7 @@ int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize){
 	}
 
 	for(int a=0;a<SAMPLECOUNT;a++){
-		smooth(grid,temp,CENTER);
+		smooth(grid,temp,RIGHT);
 		memcpy(grid,temp, gridsize);
 	}
 

@@ -66,7 +66,9 @@ int main(void){
 	Player p1={
 		.acc={0,0},
 		.velocity={0,0},
-		.position={40,500-PHEIGHT},
+		.position={40,200},
+		//this is what caused the y values to not start at 0, for the x, clamping is what makes it start at 0
+		//.position={40,500-PHEIGHT},
 		.mass=80,
 	};
 	
@@ -95,7 +97,7 @@ int main(void){
 	cam.zoom=1.0f;
 
 	float halfWidth = SCREEN_WIDTH/ (2.0f *cam.zoom);
-	float halfHeight = SCREEN_WIDTH/ (2.0f *cam.zoom);
+	float halfHeight = SCREEN_HEIGHT/ (2.0f *cam.zoom);
 
 	while (!WindowShouldClose()){
 
@@ -143,9 +145,8 @@ int main(void){
 		float halfWidth = SCREEN_WIDTH / (2.0f * cam.zoom);
 		float halfHeight = SCREEN_HEIGHT / (2.0f * cam.zoom);
 
-
-		cam.target.x = Clamp(cam.target.x, halfWidth, SCREEN_WIDTH - halfWidth);
-		cam.target.y = Clamp(cam.target.y, halfHeight, SCREEN_HEIGHT - halfHeight);		
+		cam.target.x = Clamp(cam.target.x, halfWidth, WORLD_WIDTH - halfWidth);
+		cam.target.y = Clamp(cam.target.y, halfHeight, WORLD_HEIGHT- halfHeight);		
 
 		Rectangle prect={p1.position.x,p1.position.y,PWIDTH,PHEIGHT};
 
@@ -154,6 +155,7 @@ int main(void){
 		ClearBackground(BLACK);
 
 		BeginMode2D(cam);                       
+
 		DrawRectangleRec(prect, playercol);
 
 		for (int i=0;i<GRIDROW;i++){

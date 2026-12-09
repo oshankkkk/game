@@ -54,5 +54,4 @@ enum Align {
 	BUTTOM_RIGHT_CORNER
 
 };
-
 #endif
