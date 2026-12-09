@@ -1,7 +1,11 @@
 #include "raylib.h"
+#include "raymath.h"
 #include "model.h"
-#include "math.h"
+//#include "math.h"
 #include "terrain.c"
+
+#define WORLD_WIDTH (SCREEN_WIDTH * 2)
+#define WORLD_HEIGHT (SCREEN_HEIGHT * 2)
 
 int world[WORLD_SIZE][GRIDROW][GRIDCOL]={0}; 
 
@@ -85,11 +89,13 @@ int main(void){
 	Camera2D cam={0};
 	cam.offset=(Vector2){SCREEN_WIDTH/2.0f,SCREEN_HEIGHT/2.0f};
 
-	// player appears at screen center
 	cam.target=(Vector2){p1.position.x+PWIDTH/2,p1.position.y+PHEIGHT/2};
 
 	cam.rotation=0.0f;
 	cam.zoom=1.0f;
+
+	float halfWidth = SCREEN_WIDTH/ (2.0f *cam.zoom);
+	float halfHeight = SCREEN_WIDTH/ (2.0f *cam.zoom);
 
 	while (!WindowShouldClose()){
 
@@ -120,7 +126,7 @@ int main(void){
 		//	}
 		//	if (IsKeyPressed(KEY_F)){
 		//		p1.velocity.y=+JUMP_VELOCITY;
-	//	}
+		//	}
 
 		p1.position.x+=p1.velocity.x*dt;
 		p1.position.y+=p1.velocity.y*dt;
@@ -128,12 +134,18 @@ int main(void){
 		Vector2 goal={p1.position.x+PWIDTH/2,p1.position.y+PHEIGHT/2};
 
 		// smooth transition something, its optional so im commeting it for now
+		//	float t=1.0f-expf(-8.0f*dt);    
+		//	cam.target.x+=(goal.x-cam.target.x)*t;
 
-	//	float t=1.0f-expf(-8.0f*dt);    
-	//	cam.target.x+=(goal.x-cam.target.x)*t;
+		cam.target.x = p1.position.x + PWIDTH / 2.0f;
+		cam.target.y = p1.position.y + PHEIGHT / 2.0f;
 
-		cam.target.x=p1.position.x;
-		cam.target.y=p1.position.y;
+		float halfWidth = SCREEN_WIDTH / (2.0f * cam.zoom);
+		float halfHeight = SCREEN_HEIGHT / (2.0f * cam.zoom);
+
+
+		cam.target.x = Clamp(cam.target.x, halfWidth, SCREEN_WIDTH - halfWidth);
+		cam.target.y = Clamp(cam.target.y, halfHeight, SCREEN_HEIGHT - halfHeight);		
 
 		Rectangle prect={p1.position.x,p1.position.y,PWIDTH,PHEIGHT};
 
@@ -152,6 +164,7 @@ int main(void){
 			}
 		}
 
+		DrawRectangleRec((Rectangle){20,20,30,30},BLUE);
 
 		EndMode2D();                            
 
