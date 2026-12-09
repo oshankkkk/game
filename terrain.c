@@ -5,20 +5,6 @@
 #include <time.h>
 #include "model.h"
 
-enum Align {
-
-	CENTER,
-	LEFT,
-	RIGHT,
-	TOP,
-	BUTTOM,
-	TOP_LEFT_CORNER,
-	TOP_RIGHT_CORNER,
-	BUTTOM_LEFT_CORNER,
-	BUTTOM_RIGHT_CORNER
-
-};
-
 void smooth(int grid[GRIDROW][GRIDCOL],int temp[GRIDROW][GRIDCOL],enum Align alignment){
 	
 	int count=0;
@@ -121,7 +107,7 @@ int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize){
 	}
 
 	for(int a=0;a<SAMPLECOUNT;a++){
-		smooth(grid,temp,RIGHT);
+		smooth(grid,temp,CENTER);
 		memcpy(grid,temp, gridsize);
 	}
 

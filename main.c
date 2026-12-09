@@ -1,35 +1,9 @@
 #include "raylib.h"
-#include "math.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include "raylib.h"
-#include "terrain.c"
 #include "model.h"
+#include "math.h"
+#include "terrain.c"
 
-
-#define SCREEN_WIDTH 1200
-#define SCREEN_HEIGHT 800
-
-#define PIXELS_PER_METER 100 
-
-#define GRAVITY (9.8f * PIXELS_PER_METER)
-#define JUMP_VELOCITY (4.4f * PIXELS_PER_METER)
-#define PLAYER_SPEED (5.f * PIXELS_PER_METER)
-
-#define PWIDTH 40.0f
-#define PHEIGHT 40.0f
-
-typedef struct{
-	Vector2 position;
-	Vector2 velocity;
-	Vector2 acc;
-	float mass;
-}Player;
-
-typedef struct{
-	Vector2 velocity; 	
-	Vector2 position;
-}Floor;
+int world[WORLD_SIZE][GRIDROW][GRIDCOL]={0}; 
 
 void kinematics(Player *player,float dt){
 		player->velocity.x+=player->acc.x*dt;
@@ -52,11 +26,38 @@ void groundcheck(Player *player,bool grounded){
 		}
 }
 
+void initworldmap(){
+
+	for (int i=0;i<WORLD_SIZE;i++){
+		int err=genmap(world[i],sizeof(world[i]));
+
+		if (err){
+			perror("gen map wrong");
+			break;
+		}
+	}
+}
+
 int main(void){
 
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Game");
 
 	SetTargetFPS(60);
+
+	initworldmap();
+
+	Grain **grid=calloc(GRIDROW, sizeof(*grid));
+
+	for (int i=0;i<GRIDROW;i++){
+		grid[i]=calloc(GRIDCOL,sizeof(**grid));
+		if (grid[i] == NULL) {
+			for (int j = 0; j < i; j++) {
+				free(grid[j]);
+			}
+			free(grid);
+			return 1;
+		}
+	}
 
 	Player p1={
 		.acc={0,0},
@@ -72,8 +73,14 @@ int main(void){
 
 	Color playercol=RED;
 	bool grounded=true;
-		
-	Rectangle floorrect={floor.position.x,floor.position.y,10000,SCREEN_HEIGHT-500};				
+
+	for (int y = 0; y < GRIDROW; y++){
+		for (int x = 0; x < GRIDCOL; x++){
+			if(world[0][y][x]){
+				grid[y][x] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
+			}
+		}
+	}
 
 	Camera2D cam={0};
 	cam.offset=(Vector2){SCREEN_WIDTH/2.0f,SCREEN_HEIGHT/2.0f};
@@ -108,13 +115,25 @@ int main(void){
 			p1.velocity.y=-JUMP_VELOCITY;
 		}
 
+		//	if (IsKeyPressed(KEY_SPACE) ){
+		//		p1.velocity.y=-JUMP_VELOCITY;
+		//	}
+		//	if (IsKeyPressed(KEY_F)){
+		//		p1.velocity.y=+JUMP_VELOCITY;
+	//	}
+
 		p1.position.x+=p1.velocity.x*dt;
 		p1.position.y+=p1.velocity.y*dt;
 
 		Vector2 goal={p1.position.x+PWIDTH/2,p1.position.y+PHEIGHT/2};
 
-		float t=1.0f-expf(-8.0f*dt);    
-		cam.target.x+=(goal.x-cam.target.x)*t;
+		// smooth transition something, its optional so im commeting it for now
+
+	//	float t=1.0f-expf(-8.0f*dt);    
+	//	cam.target.x+=(goal.x-cam.target.x)*t;
+
+		cam.target.x=p1.position.x;
+		cam.target.y=p1.position.y;
 
 		Rectangle prect={p1.position.x,p1.position.y,PWIDTH,PHEIGHT};
 
@@ -123,9 +142,16 @@ int main(void){
 		ClearBackground(BLACK);
 
 		BeginMode2D(cam);                       
-
 		DrawRectangleRec(prect, playercol);
-		DrawRectangleRec(floorrect, GREEN);
+
+		for (int i=0;i<GRIDROW;i++){
+			for (int j=0;j<GRIDCOL;j++){
+				if(grid[i][j].filled==1){
+					DrawRectangle(i*CELLSIZE,j*CELLSIZE,CELLSIZE,CELLSIZE,GRAY);
+				}
+			}
+		}
+
 
 		EndMode2D();                            
 
