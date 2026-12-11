@@ -88,7 +88,7 @@ void smooth(int grid[GRIDROW][GRIDCOL],int temp[GRIDROW][GRIDCOL],enum Align ali
 	}
 };
 
-int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize){
+int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize,enum Align alignment){
 
 	srand(time(NULL));
 
@@ -107,7 +107,7 @@ int genmap(int grid[GRIDROW][GRIDCOL],size_t gridsize){
 	}
 
 	for(int a=0;a<SAMPLECOUNT;a++){
-		smooth(grid,temp,RIGHT);
+		smooth(grid,temp,alignment);
 		memcpy(grid,temp, gridsize);
 	}
 

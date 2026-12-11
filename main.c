@@ -1,43 +1,54 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "model.h"
-//#include "math.h"
 #include "terrain.c"
 
-#define WORLD_WIDTH (SCREEN_WIDTH * 2)
-#define WORLD_HEIGHT (SCREEN_HEIGHT * 2)
-
-int world[WORLD_SIZE][GRIDROW][GRIDCOL]={0}; 
+int world[WORLD_SIZE][WORLD_SIZE][GRIDROW][GRIDCOL]={0}; 
 
 void kinematics(Player *player,float dt){
-		player->velocity.x+=player->acc.x*dt;
-		player->velocity.y+=player->acc.y*dt;
+	player->velocity.x+=player->acc.x*dt;
+	player->velocity.y+=player->acc.y*dt;
 }
 
-bool collisioncheck(Player *player){
+void collisioncheck(Player *player){
 	if(player->position.y+PHEIGHT>=500){
-			return true;
-		}else{
-			return false;
-		}
+		player->velocity.y=0;
+	}else{
+		player->acc.y=GRAVITY;
+	}
 }
-
-void groundcheck(Player *player,bool grounded){
-		if(grounded){
-			player->velocity.y=0;
-		}else{
-			player->acc.y=GRAVITY;
-		}
-}
+enum Align alignment;
 
 void initworldmap(){
 
 	for (int i=0;i<WORLD_SIZE;i++){
-		int err=genmap(world[i],sizeof(world[i]));
+		for (int j=0;j<WORLD_SIZE;j++){
+			if(i==0 && j==0){
+				alignment=TOP_LEFT_CORNER;
+			}else if(i==WORLD_SIZE-1 && j==0){
+				alignment=TOP_RIGHT_CORNER;
+			}else if(i==WORLD_SIZE-1 && j==WORLD_SIZE-1){
+				alignment=BUTTOM_RIGHT_CORNER;
+			}else if(i==0 && j==WORLD_SIZE-1){
+				alignment=BUTTOM_LEFT_CORNER;
+			}else if(i==0){
+				alignment=LEFT;
+			}else if(i==WORLD_SIZE-1){
+				alignment=RIGHT;
+			}else if(j==WORLD_SIZE-1){
+				alignment=BUTTOM;
+			}else if(j==0){
+				alignment=TOP;
+			}else{
+				alignment=CENTER;
 
-		if (err){
-			perror("gen map wrong");
-			break;
+			}
+
+			int err=genmap(world[i][j],sizeof(world[i][j]),alignment);
+			if (err){
+				perror("gen map wrong");
+				break;
+			}
 		}
 	}
 }
@@ -50,28 +61,15 @@ int main(void){
 
 	initworldmap();
 
-	Grain **grid=calloc(GRIDROW, sizeof(*grid));
-
-	for (int i=0;i<GRIDROW;i++){
-		grid[i]=calloc(GRIDCOL,sizeof(**grid));
-		if (grid[i] == NULL) {
-			for (int j = 0; j < i; j++) {
-				free(grid[j]);
-			}
-			free(grid);
-			return 1;
-		}
-	}
-
 	Player p1={
 		.acc={0,0},
 		.velocity={0,0},
-		.position={40,200},
 		//this is what caused the y values to not start at 0, for the x, clamping is what makes it start at 0
+		.position={40,100},
 		//.position={40,500-PHEIGHT},
 		.mass=80,
 	};
-	
+
 	Floor floor={
 		.velocity={0},
 		.position={-5000,500},
@@ -79,14 +77,6 @@ int main(void){
 
 	Color playercol=RED;
 	bool grounded=true;
-
-	for (int y = 0; y < GRIDROW; y++){
-		for (int x = 0; x < GRIDCOL; x++){
-			if(world[0][y][x]){
-				grid[y][x] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
-			}
-		}
-	}
 
 	Camera2D cam={0};
 	cam.offset=(Vector2){SCREEN_WIDTH/2.0f,SCREEN_HEIGHT/2.0f};
@@ -99,15 +89,39 @@ int main(void){
 	float halfWidth = SCREEN_WIDTH/ (2.0f *cam.zoom);
 	float halfHeight = SCREEN_HEIGHT/ (2.0f *cam.zoom);
 
+	//	Grain **grid=calloc(GRIDROW, sizeof(*world[i]));
+	//
+	//	for (int i=0;i<GRIDROW;i++){
+	//		grid[i]=calloc(GRIDCOL,sizeof(**grid));
+	//		if (grid[i] == NULL) {
+	//			for (int j = 0; j < i; j++) {
+	//				free(grid[j]);
+	//			}
+	//			free(grid);
+	//			return 1;
+	//		}
+	//	}
+
+	//	for (int i=0;i<WORLD_SIZE;i++){
+	//		for (int j=0;j<WORLD_SIZE;j++){
+	//
+	//			for (int y = 0; y < GRIDROW; y++){
+	//				for (int x = 0; x < GRIDCOL; x++){
+	//					if(world[i][j][y][x]){
+	//					//	grid[y][x] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+
 	while (!WindowShouldClose()){
 
 		float dt = GetFrameTime();
 
 		kinematics(&p1,dt);
 
-		grounded=collisioncheck(&p1);
-
-		groundcheck(&p1, grounded);
+		collisioncheck(&p1);
 
 		if (IsKeyDown(KEY_A)){
 			p1.velocity.x=-PLAYER_SPEED;
@@ -158,13 +172,25 @@ int main(void){
 
 		DrawRectangleRec(prect, playercol);
 
-		for (int i=0;i<GRIDROW;i++){
-			for (int j=0;j<GRIDCOL;j++){
-				if(grid[i][j].filled==1){
-					DrawRectangle(i*CELLSIZE,j*CELLSIZE,CELLSIZE,CELLSIZE,GRAY);
+		for (int i=0;i<WORLD_SIZE;i++){
+			for (int j=0;j<WORLD_SIZE;j++){
+				for (int r=0;r<GRIDROW;r++){
+					for (int c=0;c<GRIDCOL;c++){
+						if(world[i][j][r][c]){
+							DrawRectangle((i*GRIDROW+r)*CELLSIZE,(j*GRIDCOL+c)*CELLSIZE,CELLSIZE,CELLSIZE,GRAY);
+						}
+					}
 				}
 			}
 		}
+
+		//for (int i=0;i<GRIDROW;i++){
+		//	for (int j=0;j<GRIDCOL;j++){
+		//		if(grid[i][j].filled==1){
+		//			DrawRectangle(i*CELLSIZE,j*CELLSIZE,CELLSIZE,CELLSIZE,GRAY);
+		//		}
+		//	}
+		//}
 
 		DrawRectangleRec((Rectangle){20,20,30,30},BLUE);
 
@@ -175,9 +201,7 @@ int main(void){
 
 		EndDrawing();
 	}
-
 	CloseWindow();
 
 	return 0;
 }
-

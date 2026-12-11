@@ -1,6 +1,8 @@
+#include "raylib.h"
+
 #ifndef MODEL_H
 #define MODEL_H
-#include "raylib.h"
+
 #define CELLSIZE 20
 //#define GRAVITY .25f
 #define SAMPLECOUNT 4
@@ -12,7 +14,7 @@
 #define GRIDCOL SCREEN_HEIGHT/CELLSIZE
 
 #define PIXELS_PER_METER 100 
-#define WORLD_SIZE 4
+#define WORLD_SIZE 3
 
 #define GRAVITY (9.8f * PIXELS_PER_METER)
 #define JUMP_VELOCITY (4.4f * PIXELS_PER_METER)
@@ -20,6 +22,10 @@
 
 #define PWIDTH 40.0f
 #define PHEIGHT 40.0f
+
+#define WORLD_WIDTH (SCREEN_WIDTH * WORLD_SIZE)
+#define WORLD_HEIGHT (SCREEN_HEIGHT * WORLD_SIZE)
+
 
 typedef struct{
 	Vector2 position;
@@ -43,15 +49,16 @@ typedef struct{
 
 enum Align {
 
-	CENTER,
-	LEFT,
-	RIGHT,
-	TOP,
-	BUTTOM,
 	TOP_LEFT_CORNER,
+	TOP,
 	TOP_RIGHT_CORNER,
+	RIGHT,
+	BUTTOM_RIGHT_CORNER,
+	BUTTOM,
 	BUTTOM_LEFT_CORNER,
-	BUTTOM_RIGHT_CORNER
+	LEFT,
+	CENTER,
 
 };
+
 #endif
