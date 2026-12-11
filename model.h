@@ -3,7 +3,7 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-#define CELLSIZE 20
+#define CELLSIZE 10
 //#define GRAVITY .25f
 #define SAMPLECOUNT 4
 

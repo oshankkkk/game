@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "model.h"
+#include "math.h"
 #include "terrain.c"
 
 int world[WORLD_SIZE][WORLD_SIZE][GRIDROW][GRIDCOL]={0}; 
@@ -9,20 +10,45 @@ void kinematics(Player *player,float dt){
 	player->velocity.x+=player->acc.x*dt;
 	player->velocity.y+=player->acc.y*dt;
 }
-
+// only when going down should stop
 void collisioncheck(Player *player){
-	if(player->position.y+PHEIGHT>=500){
-		player->velocity.y=0;
-	}else{
-		player->acc.y=GRAVITY;
+
+	int worldx=(int)floor((double)player->position.x/SCREEN_WIDTH);
+	int worldy=(int)floor((double)player->position.y/SCREEN_HEIGHT);
+
+    int px = ((int) player->position.x % SCREEN_WIDTH)/CELLSIZE;
+    int pxl = ((int) (player->position.x +PWIDTH-1) % SCREEN_WIDTH)/CELLSIZE;
+
+    int py = ((int) player->position.y % SCREEN_HEIGHT)/CELLSIZE;
+    int pyl = ((int) (player->position.y +PHEIGHT-1) % SCREEN_HEIGHT)/CELLSIZE;
+
+	for(int x=px;x<pxl;x++){
+		for(int y=py;y<pyl;y++){
+			if(world[worldx][worldy][x][y]==1){
+				player->velocity.y=0;
+				return;
+			}
+		}
+
 	}
+
+	player->acc.y=GRAVITY;
+
+	//	if(player->position.y+PHEIGHT>=500){
+	//		player->velocity.y=0;
+	//	}else{
+	//		player->acc.y=GRAVITY;
+	//	}
+
 }
+
 enum Align alignment;
 
 void initworldmap(){
 
 	for (int i=0;i<WORLD_SIZE;i++){
 		for (int j=0;j<WORLD_SIZE;j++){
+
 			if(i==0 && j==0){
 				alignment=TOP_LEFT_CORNER;
 			}else if(i==WORLD_SIZE-1 && j==0){
@@ -41,7 +67,6 @@ void initworldmap(){
 				alignment=TOP;
 			}else{
 				alignment=CENTER;
-
 			}
 
 			int err=genmap(world[i][j],sizeof(world[i][j]),alignment);
