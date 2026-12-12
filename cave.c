@@ -1,7 +1,6 @@
 #include "raylib.h"
 #include <stdlib.h>
-//#include "model.h"
-#include "terrain.c"
+#include "./src/terrain.c"
 
 int main(void){
 
@@ -23,7 +22,7 @@ int main(void){
 	}
 
 		int terrain[GRIDROW][GRIDCOL]={0};
-		int err=genmap(terrain,sizeof(terrain));
+		int err=genmap(terrain,sizeof(terrain),CENTER);
 
 		if (err){
 			perror("gen map wrong");

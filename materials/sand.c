@@ -1,60 +1,15 @@
 #include "raylib.h"
+#include "../include/model.h"
 #include <stdlib.h>
 #include <string.h>
 
-#define CELLSIZE 8
-#define SCREENW 1200
-#define SCREENH 850
-#define GRIDROW SCREENW/CELLSIZE
-#define GRIDCOL SCREENH/CELLSIZE
-#define GRAVITY .25f
-
-typedef struct{
-	Vector2 velocity;
-	Vector2 acc;
-	int mass;
-	int filled;
-	float accum;
-}Grain ;
-
-int main(void){
-
-	InitWindow(SCREENW, SCREENH, "sand sim");
-
-	SetTargetFPS(60);               
-
-	Grain **grid=calloc(GRIDROW, sizeof(*grid));
-
-	for (int i=0;i<GRIDROW;i++){
-		grid[i]=calloc(GRIDCOL,sizeof(**grid));
-		if (grid[i] == NULL) {
-			for (int j = 0; j < i; j++) {
-				free(grid[j]);
-			}
-			free(grid);
-			return 1;
-		}
-	}
-
-	Vector2 mouspoistion;
-
-	while (!WindowShouldClose()){
-
-		mouspoistion=GetMousePosition();
-
-		if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
-			int r = mouspoistion.x / CELLSIZE;
-			int c = mouspoistion.y / CELLSIZE;
-
-			if (r >= 0 && r < GRIDROW && c >= 0 && c < GRIDCOL && !grid[r][c].filled ) {
-				grid[r][c] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
-			}
-		}
-	
-		for (int j = GRIDCOL - 1; j >= 0; j--){
+void sand(){
+	for (int j = GRIDCOL - 1; j >= 0; j--){
 			for (int i = 0; i < GRIDROW; i++){
 
-				if (!grid[i][j].filled) continue;
+				if (!grid[i][j].filled){
+					continue;
+				}
 
 				Grain g = grid[i][j];
 
@@ -62,6 +17,7 @@ int main(void){
 
 				g.accum += g.velocity.y;
 				int steps = (int)g.accum;
+
 				g.accum -= steps;
 
 				int x = i, y = j;
@@ -98,7 +54,44 @@ int main(void){
 			}
 		}
 
-		BeginDrawing();
+
+}
+
+int main(void){
+
+	InitWindow(SCREEN_WIDTH,SCREEN_HEIGHT, "sand");
+
+	SetTargetFPS(60);               
+
+	Grain **grid=calloc(GRIDROW, sizeof(*grid));
+
+	for (int i=0;i<GRIDROW;i++){
+		grid[i]=calloc(GRIDCOL,sizeof(**grid));
+		if (grid[i] == NULL) {
+			for (int j = 0; j < i; j++) {
+				free(grid[j]);
+			}
+			free(grid);
+			return 1;
+		}
+	}
+
+	Vector2 mouspoistion;
+
+	while (!WindowShouldClose()){
+
+		mouspoistion=GetMousePosition();
+
+		if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+			int r = mouspoistion.x / CELLSIZE;
+			int c = mouspoistion.y / CELLSIZE;
+
+			if (r >= 0 && r < GRIDROW && c >= 0 && c < GRIDCOL && !grid[r][c].filled ) {
+				grid[r][c] = (Grain){.velocity={0,0},.acc={0,GRAVITY},.filled=1,.mass=10,.accum=0};
+			}
+		}
+	
+			BeginDrawing();
 
 		ClearBackground(BLACK);
 

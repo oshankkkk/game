@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include "model.h"
+#include "../include/model.h"
 
 void smooth(int grid[GRIDROW][GRIDCOL],int temp[GRIDROW][GRIDCOL],enum Align alignment){
 	

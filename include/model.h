@@ -3,8 +3,8 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-#define CELLSIZE 10
 //#define GRAVITY .25f
+#define CELLSIZE 10
 #define SAMPLECOUNT 4
 
 #define SCREEN_WIDTH 1200

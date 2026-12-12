@@ -1,6 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
-#include "model.h"
+#include "../include/model.h"
 #include "math.h"
 #include "terrain.c"
 
@@ -10,6 +10,7 @@ void kinematics(Player *player,float dt){
 	player->velocity.x+=player->acc.x*dt;
 	player->velocity.y+=player->acc.y*dt;
 }
+
 // only when going down should stop
 void collisioncheck(Player *player){
 
