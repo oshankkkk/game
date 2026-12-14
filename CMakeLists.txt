@@ -6,7 +6,7 @@ set(CMAKE_C_STANDARD 23)
 
 find_package(raylib REQUIRED)
 
-add_executable(game ./materials/rock.c)
+add_executable(game ./materials/sim.c)
 
 target_include_directories(game PRIVATE include)  
 

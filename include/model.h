@@ -3,7 +3,7 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-//#define GRAVITY .25f
+#define GRAVITY .25f
 #define CELLSIZE 10
 #define SAMPLECOUNT 4
 
@@ -16,7 +16,7 @@
 #define PIXELS_PER_METER 100 
 #define WORLD_SIZE 3
 
-#define GRAVITY (9.8f * PIXELS_PER_METER)
+//#define GRAVITY (9.8f * PIXELS_PER_METER)
 #define JUMP_VELOCITY (4.4f * PIXELS_PER_METER)
 #define PLAYER_SPEED (5.f * PIXELS_PER_METER)
 
@@ -25,7 +25,6 @@
 
 #define WORLD_WIDTH (SCREEN_WIDTH * WORLD_SIZE)
 #define WORLD_HEIGHT (SCREEN_HEIGHT * WORLD_SIZE)
-
 
 typedef struct{
 	Vector2 position;
@@ -39,16 +38,21 @@ typedef struct{
 	Vector2 position;
 }Floor;
 
+enum Partical_Type{
+	NONE=0,
+	WATER,
+	SAND,
+};
+
 typedef struct{
 	Vector2 velocity;
 	Vector2 acc;
 	int mass;
-	int filled;
+	enum Partical_Type type;
 	float accum;
-}Grain ;
+}Partical;
 
 enum Align {
-
 	TOP_LEFT_CORNER,
 	TOP,
 	TOP_RIGHT_CORNER,
@@ -58,7 +62,6 @@ enum Align {
 	BUTTOM_LEFT_CORNER,
 	LEFT,
 	CENTER,
-
 };
 
 #endif
